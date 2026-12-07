@@ -43,11 +43,30 @@ void inputTanggal(int *d, int *m, int *y) {
     }
 }
 
+struct Tanggal tanggalHariIni() {
+    struct Tanggal a = {0};              
+
+    time_t sekarang = time(NULL);        
+    struct tm *t = localtime(&sekarang); 
+
+    a.d = t->tm_mday;
+    a.m = t->tm_mon + 1;                 
+    a.y = t->tm_year + 1900;             
+
+    return a;                            
+}
+
+
 int main (){
     struct tm tgl = {0};
     struct Tanggal a;
+    struct Tanggal b= tanggalHariIni();
+    printf("Tanggal hari ini: %d %d %d\n", b.d, b.m, b.y);
     inputTanggal(&a.d, &a.m, &a.y);
-    printf("Tanggal yang dimasukkan: %02d-%02d-%04d\n", a.d, a.m, a.y+2000);
+    printf("tanggal yang dimasukkan: %02d %02d %04d\n", a.d, a.m, a.y+2000);
 
+    
+    
+    
     return 0;
 }
