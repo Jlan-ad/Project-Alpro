@@ -6,14 +6,20 @@ struct Tanggal {
 };
 
 struct Data {
-    int total;                         // total semua hari, dalam menit
-    int totalHarian[7];                // total per hari, dalam menit
+    int total;
+    int totalHarian[7];
     int jumlah;
     char nama[100];
     int d[7], m[7], y[7];
     int banyakGadged;
-    int lamaPenggunaanGadged[7][10];   // [hari][gadget ke-], dalam menit
+    int lamaPenggunaanGadged[7][10];
     char namaGadged[10][50];
+};
+
+struct Ref {
+    int w;
+    int i;
+    long kunci;
 };
 
 void bersih(void) {
@@ -21,28 +27,73 @@ void bersih(void) {
     scanf("%*c");
 }
 
-// mengisi durasi semua gadget untuk 1 hari (hari = indeks hari)
-void inputWaktuPenggunaan(struct Data *p, int hari) {
-    int jam, menit, ok;
-
-    for (int g = 0; g < p->banyakGadged; g++) {
-        printf("Lama penggunaan %s (jam menit, hanya angka): ", p->namaGadged[g]);
-        do {
-            ok = scanf("%d %d", &jam, &menit) == 2;
-            bersih();
-
-            ok = ok && jam >= 0 && jam <= 24
-                    && menit >= 0 && menit < 60
-                    && jam * 60 + menit <= 1440;
-
-            if (!ok) printf("Input tidak valid (jam 0-24, menit 0-59), ulangi: ");
-        } while (!ok);
-
-        int tot = jam * 60 + menit;
-        p->lamaPenggunaanGadged[hari][g] = tot;
-        p->totalHarian[hari] += tot;   // dijumlah per hari
-        p->total += tot;               // dijumlah keseluruhan
+void simpan(const struct Data minggu[], int jm) {
+    FILE *fp = fopen("data.txt", "w");
+    if (fp == NULL) {
+        printf("Gagal menyimpan data!\n");
+        return;
     }
+
+    fprintf(fp, "%s\n", minggu[0].nama);
+    fprintf(fp, "%d %d\n", minggu[0].banyakGadged, jm);
+
+    for (int g = 0; g < minggu[0].banyakGadged; g++)
+        fprintf(fp, "%s\n", minggu[0].namaGadged[g]);
+
+    for (int w = 0; w < jm; w++) {
+        fprintf(fp, "%d %d\n", minggu[w].jumlah, minggu[w].total);
+
+        for (int i = 0; i < minggu[w].jumlah; i++) {
+            fprintf(fp, "%d %d %d %d\n",
+                    minggu[w].d[i], minggu[w].m[i], minggu[w].y[i], minggu[w].totalHarian[i]);
+            for (int g = 0; g < minggu[w].banyakGadged; g++)
+                fprintf(fp, "%d ", minggu[w].lamaPenggunaanGadged[i][g]);
+            fprintf(fp, "\n");
+        }
+    }
+
+    fclose(fp);
+}
+
+int muat(struct Data minggu[], int *jm) {
+    FILE *fp = fopen("data.txt", "r");
+    if (fp == NULL) return 0;
+
+    struct Data tmp[3] = {0};
+    int tj, ok;
+
+    ok = fscanf(fp, " %99[^\n]", tmp[0].nama) == 1;
+    ok = ok && fscanf(fp, "%d %d", &tmp[0].banyakGadged, &tj) == 2
+            && tmp[0].banyakGadged >= 1 && tmp[0].banyakGadged <= 10
+            && tj >= 1 && tj <= 3;
+
+    for (int g = 0; ok && g < tmp[0].banyakGadged; g++)
+        ok = fscanf(fp, " %49[^\n]", tmp[0].namaGadged[g]) == 1;
+
+    if (ok) {
+        tmp[1] = tmp[0];
+        tmp[2] = tmp[0];
+    }
+
+    for (int w = 0; ok && w < tj; w++) {
+        ok = fscanf(fp, "%d %d", &tmp[w].jumlah, &tmp[w].total) == 2
+             && tmp[w].jumlah >= 0 && tmp[w].jumlah <= 7;
+
+        for (int i = 0; ok && i < tmp[w].jumlah; i++) {
+            ok = fscanf(fp, "%d %d %d %d",
+                        &tmp[w].d[i], &tmp[w].m[i], &tmp[w].y[i], &tmp[w].totalHarian[i]) == 4;
+
+            for (int g = 0; ok && g < tmp[w].banyakGadged; g++)
+                ok = fscanf(fp, "%d", &tmp[w].lamaPenggunaanGadged[i][g]) == 1;
+        }
+    }
+
+    fclose(fp);
+
+    if (!ok) return 0;
+    for (int w = 0; w < 3; w++) minggu[w] = tmp[w];
+    *jm = tj;
+    return 1;
 }
 
 int inputBanyakGadged() {
@@ -71,6 +122,29 @@ void inputDataGadged(int a, char b[][50]) {
     for (int g = 0; g < a; g++) {
         printf("Nama gadget ke-%d: ", g + 1);
         inputNamaGadged(b[g]);
+    }
+}
+
+void inputWaktuPenggunaan(struct Data *p, int hari) {
+    int jam, menit, ok;
+
+    for (int g = 0; g < p->banyakGadged; g++) {
+        printf("Lama penggunaan %s (jam menit, hanya angka): ", p->namaGadged[g]);
+        do {
+            ok = scanf("%d %d", &jam, &menit) == 2;
+            bersih();
+
+            ok = ok && jam >= 0 && jam <= 24
+                    && menit >= 0 && menit < 60
+                    && jam * 60 + menit <= 1440;
+
+            if (!ok) printf("Input tidak valid (jam 0-24, menit 0-59), ulangi: ");
+        } while (!ok);
+
+        int tot = jam * 60 + menit;
+        p->lamaPenggunaanGadged[hari][g] = tot;
+        p->totalHarian[hari] += tot;
+        p->total += tot;
     }
 }
 
@@ -117,7 +191,6 @@ struct Tanggal tanggalHariIni() {
     return a;
 }
 
-// mengubah tanggal jadi nomor hari supaya mudah dibandingkan antar bulan (kabisat otomatis ikut)
 long nomorHari(int d, int m, int y) {
     struct tm t = {0};
     t.tm_mday = d;
@@ -127,7 +200,6 @@ long nomorHari(int d, int m, int y) {
     return (long)(mktime(&t) / 86400);
 }
 
-// return 0 = boleh, 1 = tanggal sudah ada, 2 = di luar rentang 7 hari
 int cek(const struct Data *p, long x) {
     long low = nomorHari(p->d[0], p->m[0], p->y[0]);
     long high = low;
@@ -142,118 +214,256 @@ int cek(const struct Data *p, long x) {
     return 0;
 }
 
-// return 1 = tanggal berhasil ditambah, 0 = ditolak
-int tambahTanggal(struct Data *p, struct Tanggal a) {
-    if (p->jumlah >= 7) {
-        printf("Data sudah penuh (7 hari).\n");
-        return 0;
-    }
-    if (p->jumlah > 0) {
-        int hasil = cek(p, nomorHari(a.d, a.m, a.y));
-        if (hasil == 1) { printf("Tanggal ini sudah diisi.\n"); return 0; }
-        if (hasil == 2) { printf("Di luar rentang 7 hari dari data yang ada.\n"); return 0; }
+int tambahTanggal(struct Data minggu[], int *jm, struct Tanggal a) {
+    long x = nomorHari(a.d, a.m, a.y);
+
+    for (int w = 0; w < *jm; w++) {
+        if (minggu[w].jumlah > 0 && cek(&minggu[w], x) == 1) {
+            printf("Tanggal ini sudah diisi.\n");
+            return -1;
+        }
     }
 
-    int i = p->jumlah;
-    p->d[i] = a.d;
-    p->m[i] = a.m;
-    p->y[i] = a.y;
-    p->jumlah++;
-    printf("Tanggal %02d-%02d-%04d diterima.\n", a.d, a.m, a.y);
-    return 1;
+    int target = -1;
+    for (int w = 0; w < *jm; w++) {
+        if (minggu[w].jumlah < 7 && (minggu[w].jumlah == 0 || cek(&minggu[w], x) == 0)) {
+            target = w;
+            break;
+        }
+    }
+
+    if (target == -1) {
+        if (*jm >= 3) {
+            printf("Penyimpanan penuh (3 minggu) atau tanggal di luar rentang semua minggu.\n");
+            return -1;
+        }
+        target = *jm;
+        (*jm)++;
+    }
+
+    int i = minggu[target].jumlah;
+    minggu[target].d[i] = a.d;
+    minggu[target].m[i] = a.m;
+    minggu[target].y[i] = a.y;
+    minggu[target].jumlah++;
+    printf("Tanggal %02d-%02d-%04d diterima (minggu ke-%d).\n", a.d, a.m, a.y, target + 1);
+    return target;
 }
 
-void tampil(const struct Data *p) {
-    printf("\nNama: %s\n", p->nama);
-    if (p->jumlah == 0) { printf("Belum ada tanggal.\n"); return; }
-    printf("Tanggal     ");
+void cetakSatuMinggu(const struct Data *p, int nomor) {
+    printf("\n=== Minggu ke-%d ===\n", nomor);
     for (int i = 0; i < p->jumlah; i++) {
-        
-        for(int j=0;j<p->banyakGadged;j++){
-            printf("        %s        ",p->namaGadged[j]);
-        }
-        
-        printf("\n%d. %02d-%02d-%04d ", i + 1, p->d[i], p->m[i], p->y[i]);
+        printf("%d. %02d-%02d-%04d\n", i + 1, p->d[i], p->m[i], p->y[i]);
+
         for (int g = 0; g < p->banyakGadged; g++) {
-            
             int mnt = p->lamaPenggunaanGadged[i][g];
-            printf(" %d jam %d menit ", mnt / 60, mnt % 60);
+            printf("   - %s: %d jam %d menit\n", p->namaGadged[g], mnt / 60, mnt % 60);
         }
-        printf("\nTotal hari ini: %d jam %d menit",
-               p->totalHarian[i] / 60, p->totalHarian[i] % 60);
+        printf("   Total hari ini: %d jam %d menit\n", p->totalHarian[i] / 60, p->totalHarian[i] % 60);
     }
-    printf("\nTotal keseluruhan: %d jam %d menit\n", p->total / 60, p->total % 60);
+    printf("Total minggu ini: %d jam %d menit\n", p->total / 60, p->total % 60);
 }
-void simpan(const struct Data *p) {
-    FILE *fp = fopen("data.txt", "w");
-    if (fp == NULL) {
-        printf("Gagal menyimpan data!\n");
+
+void tampil(const struct Data minggu[], int jm) {
+    int ada = 0;
+    for (int w = 0; w < jm; w++) {
+        if (minggu[w].jumlah == 0) continue;
+        ada = 1;
+        cetakSatuMinggu(&minggu[w], w + 1);
+    }
+    if (!ada) printf("Belum ada tanggal.\n");
+}
+
+int kumpulHari(const struct Data minggu[], int jm, struct Ref r[], int mode) {
+    int n = 0;
+    for (int w = 0; w < jm; w++) {
+        for (int i = 0; i < minggu[w].jumlah; i++) {
+            r[n].w = w;
+            r[n].i = i;
+            if (mode == 0) r[n].kunci = nomorHari(minggu[w].d[i], minggu[w].m[i], minggu[w].y[i]);
+            else r[n].kunci = minggu[w].totalHarian[i];
+            n++;
+        }
+    }
+    return n;
+}
+
+int kumpulMinggu(const struct Data minggu[], int jm, struct Ref r[]) {
+    int n = 0;
+    for (int w = 0; w < jm; w++) {
+        if (minggu[w].jumlah == 0) continue;
+        r[n].w = w;
+        r[n].i = 0;
+        r[n].kunci = minggu[w].total;
+        n++;
+    }
+    return n;
+}
+
+void urut(struct Ref r[], int n, int naik) {
+    for (int a = 0; a < n - 1; a++) {
+        for (int b = 0; b < n - 1 - a; b++) {
+            int tukar = naik ? r[b].kunci > r[b + 1].kunci : r[b].kunci < r[b + 1].kunci;
+            if (tukar) {
+                struct Ref t = r[b];
+                r[b] = r[b + 1];
+                r[b + 1] = t;
+            }
+        }
+    }
+}
+
+void cetakHariDetail(const struct Data minggu[], const struct Ref r[], int n) {
+    for (int k = 0; k < n; k++) {
+        int w = r[k].w;
+        int i = r[k].i;
+        printf("\n%d. %02d-%02d-%04d (Minggu ke-%d)\n",
+               k + 1, minggu[w].d[i], minggu[w].m[i], minggu[w].y[i], w + 1);
+
+        for (int g = 0; g < minggu[w].banyakGadged; g++) {
+            int mnt = minggu[w].lamaPenggunaanGadged[i][g];
+            printf("   - %s: %d jam %d menit\n", minggu[w].namaGadged[g], mnt / 60, mnt % 60);
+        }
+        printf("   Total hari ini: %d jam %d menit\n",
+               minggu[w].totalHarian[i] / 60, minggu[w].totalHarian[i] % 60);
+    }
+}
+
+void cetakMingguDetail(const struct Data minggu[], const struct Ref r[], int n) {
+    for (int k = 0; k < n; k++)
+        cetakSatuMinggu(&minggu[r[k].w], r[k].w + 1);
+}
+
+void sortTanggalMinToMax(const struct Data minggu[], int jm) {
+    struct Ref r[21];
+    int n = kumpulHari(minggu, jm, r, 0);
+    if (n == 0) { printf("Belum ada data.\n"); return; }
+    urut(r, n, 1);
+    printf("\nTanggal dari terlama ke terbaru:\n");
+    cetakHariDetail(minggu, r, n);
+}
+
+void sortTanggalMaxToMin(const struct Data minggu[], int jm) {
+    struct Ref r[21];
+    int n = kumpulHari(minggu, jm, r, 0);
+    if (n == 0) { printf("Belum ada data.\n"); return; }
+    urut(r, n, 0);
+    printf("\nTanggal dari terbaru ke terlama:\n");
+    cetakHariDetail(minggu, r, n);
+}
+
+void sortScreentimeHariMinToMax(const struct Data minggu[], int jm) {
+    struct Ref r[21];
+    int n = kumpulHari(minggu, jm, r, 1);
+    if (n == 0) { printf("Belum ada data.\n"); return; }
+    urut(r, n, 1);
+    printf("\nScreentime harian dari terkecil ke terbesar:\n");
+    cetakHariDetail(minggu, r, n);
+}
+
+void sortScreentimeHariMaxToMin(const struct Data minggu[], int jm) {
+    struct Ref r[21];
+    int n = kumpulHari(minggu, jm, r, 1);
+    if (n == 0) { printf("Belum ada data.\n"); return; }
+    urut(r, n, 0);
+    printf("\nScreentime harian dari terbesar ke terkecil:\n");
+    cetakHariDetail(minggu, r, n);
+}
+
+void sortScreentimeMingguMinToMax(const struct Data minggu[], int jm) {
+    struct Ref r[3];
+    int n = kumpulMinggu(minggu, jm, r);
+    if (n == 0) { printf("Belum ada data.\n"); return; }
+    urut(r, n, 1);
+    printf("\nScreentime mingguan dari terkecil ke terbesar:\n");
+    cetakMingguDetail(minggu, r, n);
+}
+
+void sortScreentimeMingguMaxToMin(const struct Data minggu[], int jm) {
+    struct Ref r[3];
+    int n = kumpulMinggu(minggu, jm, r);
+    if (n == 0) { printf("Belum ada data.\n"); return; }
+    urut(r, n, 0);
+    printf("\nScreentime mingguan dari terbesar ke terkecil:\n");
+    cetakMingguDetail(minggu, r, n);
+}
+
+void menuTampil(const struct Data minggu[], int jm) {
+    int sub;
+
+    printf("\nTampilkan berdasarkan:\n");
+    printf("1. Urutan input\n");
+    printf("2. Tanggal terlama ke terbaru\n");
+    printf("3. Tanggal terbaru ke terlama\n");
+    printf("4. Screentime harian terkecil ke terbesar\n");
+    printf("5. Screentime harian terbesar ke terkecil\n");
+    printf("6. Screentime mingguan terkecil ke terbesar\n");
+    printf("7. Screentime mingguan terbesar ke terkecil\n");
+    printf("Pilih: ");
+    if (scanf("%d", &sub) != 1) sub = -1;
+    bersih();
+
+    if (sub < 1 || sub > 7) {
+        printf("Menu tidak ada.\n");
         return;
     }
-    fprintf(fp, "%s\n", p->nama);
-    fprintf(fp, "%d %d %d\n", p->banyakGadged, p->jumlah, p->total);
 
-    for (int g = 0; g < p->banyakGadged; g++)
-        fprintf(fp, "%s\n", p->namaGadged[g]);
+    printf("\nNama: %s\n", minggu[0].nama);
 
-    for (int i = 0; i < p->jumlah; i++) {
-        fprintf(fp, "%d %d %d %d\n", p->d[i], p->m[i], p->y[i], p->totalHarian[i]);
-        for (int g = 0; g < p->banyakGadged; g++)
-            fprintf(fp, "%d ", p->lamaPenggunaanGadged[i][g]);
-        fprintf(fp, "\n");
-    }
-
-    fclose(fp);
-}
-int muat(struct Data *p) {
-    FILE *fp = fopen("data.txt", "r");
-    if (fp == NULL) return 0;
-
-    struct Data tmp = {0};   // baca ke tmp dulu, supaya data asli aman kalau file rusak
-    int ok;
-
-    ok = fscanf(fp, " %99[^\n]", tmp.nama) == 1;
-    ok = ok && fscanf(fp, "%d %d %d", &tmp.banyakGadged, &tmp.jumlah, &tmp.total) == 3;
-    ok = ok && tmp.banyakGadged >= 1 && tmp.banyakGadged <= 10
-            && tmp.jumlah >= 0 && tmp.jumlah <= 7;
-
-    for (int g = 0; ok && g < tmp.banyakGadged; g++)
-        ok = fscanf(fp, " %49[^\n]", tmp.namaGadged[g]) == 1;
-
-    for (int i = 0; ok && i < tmp.jumlah; i++) {
-        ok = fscanf(fp, "%d %d %d %d",
-                    &tmp.d[i], &tmp.m[i], &tmp.y[i], &tmp.totalHarian[i]) == 4;
-
-        for (int g = 0; ok && g < tmp.banyakGadged; g++)
-            ok = fscanf(fp, "%d", &tmp.lamaPenggunaanGadged[i][g]) == 1;
-    }
-
-    fclose(fp);
-
-    if (!ok) return 0;
-    *p = tmp;
-    return 1;
+    if (sub == 1) tampil(minggu, jm);
+    else if (sub == 2) sortTanggalMinToMax(minggu, jm);
+    else if (sub == 3) sortTanggalMaxToMin(minggu, jm);
+    else if (sub == 4) sortScreentimeHariMinToMax(minggu, jm);
+    else if (sub == 5) sortScreentimeHariMaxToMin(minggu, jm);
+    else if (sub == 6) sortScreentimeMingguMinToMax(minggu, jm);
+    else sortScreentimeMingguMaxToMin(minggu, jm);
 }
 
+void cariTanggal(const struct Data minggu[], int jm) {
+    struct Tanggal a = inputTanggalManual();
+    long x = nomorHari(a.d, a.m, a.y);
+
+    for (int w = 0; w < jm; w++) {
+        for (int i = 0; i < minggu[w].jumlah; i++) {
+            if (nomorHari(minggu[w].d[i], minggu[w].m[i], minggu[w].y[i]) == x) {
+                printf("Tanggal %02d-%02d-%04d ada di Minggu ke-%d (hari ke-%d)\n",
+                       a.d, a.m, a.y, w + 1, i + 1);
+                for (int g = 0; g < minggu[w].banyakGadged; g++) {
+                    int mnt = minggu[w].lamaPenggunaanGadged[i][g];
+                    printf("   - %s: %d jam %d menit\n", minggu[w].namaGadged[g], mnt / 60, mnt % 60);
+                }
+                printf("   Total hari ini: %d jam %d menit\n",
+                       minggu[w].totalHarian[i] / 60, minggu[w].totalHarian[i] % 60);
+                return;
+            }
+        }
+    }
+    printf("Tanggal %02d-%02d-%04d tidak ditemukan.\n", a.d, a.m, a.y);
+}
 
 int main() {
-    struct Data mingguan = {0};
+    struct Data minggu[3] = {0};
+    int jm = 1;
     int pilihan, sub;
-    
 
-    if (muat(&mingguan)) {
-        printf("Data lama dimuat. Halo, %s!\n", mingguan.nama);
+    if (muat(minggu, &jm)) {
+        printf("Data lama dimuat. Halo, %s!\n", minggu[0].nama);
     } else {
         printf("Nama: ");
-        scanf(" %99[^\n]", mingguan.nama);
+        scanf(" %99[^\n]", minggu[0].nama);
         bersih();
 
-        mingguan.banyakGadged = inputBanyakGadged();
-        inputDataGadged(mingguan.banyakGadged, mingguan.namaGadged);
-        simpan(&mingguan);
+        minggu[0].banyakGadged = inputBanyakGadged();
+        inputDataGadged(minggu[0].banyakGadged, minggu[0].namaGadged);
+
+        minggu[1] = minggu[0];
+        minggu[2] = minggu[0];
+
+        simpan(minggu, jm);
     }
+
     do {
-        printf("\n1. Input\n2. Tampilkan\n0. Keluar\nPilih: ");
+        printf("\n1. Input\n2. Tampilkan\n3. Cari tanggal\n0. Keluar\nPilih: ");
         if (scanf("%d", &pilihan) != 1) pilihan = -1;
         bersih();
 
@@ -267,16 +477,20 @@ int main() {
                 if (sub == 1) t = tanggalHariIni();
                 else t = inputTanggalManual();
 
-                if (tambahTanggal(&mingguan, t))
-                    inputWaktuPenggunaan(&mingguan, mingguan.jumlah - 1);
+                int w = tambahTanggal(minggu, &jm, t);
+                if (w >= 0) {
+                    inputWaktuPenggunaan(&minggu[w], minggu[w].jumlah - 1);
+                    simpan(minggu, jm);
+                }
             }
             else printf("Menu tidak ada.\n");
         }
-        else if (pilihan == 2) tampil(&mingguan);
+        else if (pilihan == 2) menuTampil(minggu, jm);
+        else if (pilihan == 3) cariTanggal(minggu, jm);
         else if (pilihan != 0) printf("Menu tidak ada.\n");
     } while (pilihan != 0);
 
-    simpan(&mingguan);
+    simpan(minggu, jm);
     printf("Anda keluar\n");
     return 0;
 }
