@@ -184,18 +184,74 @@ void tampil(const struct Data *p) {
     }
     printf("\nTotal keseluruhan: %d jam %d menit\n", p->total / 60, p->total % 60);
 }
+void simpan(const struct Data *p) {
+    FILE *fp = fopen("data.txt", "w");
+    if (fp == NULL) {
+        printf("Gagal menyimpan data!\n");
+        return;
+    }
+    fprintf(fp, "%s\n", p->nama);
+    fprintf(fp, "%d %d %d\n", p->banyakGadged, p->jumlah, p->total);
+
+    for (int g = 0; g < p->banyakGadged; g++)
+        fprintf(fp, "%s\n", p->namaGadged[g]);
+
+    for (int i = 0; i < p->jumlah; i++) {
+        fprintf(fp, "%d %d %d %d\n", p->d[i], p->m[i], p->y[i], p->totalHarian[i]);
+        for (int g = 0; g < p->banyakGadged; g++)
+            fprintf(fp, "%d ", p->lamaPenggunaanGadged[i][g]);
+        fprintf(fp, "\n");
+    }
+
+    fclose(fp);
+}
+int muat(struct Data *p) {
+    FILE *fp = fopen("data.txt", "r");
+    if (fp == NULL) return 0;
+
+    struct Data tmp = {0};   // baca ke tmp dulu, supaya data asli aman kalau file rusak
+    int ok;
+
+    ok = fscanf(fp, " %99[^\n]", tmp.nama) == 1;
+    ok = ok && fscanf(fp, "%d %d %d", &tmp.banyakGadged, &tmp.jumlah, &tmp.total) == 3;
+    ok = ok && tmp.banyakGadged >= 1 && tmp.banyakGadged <= 10
+            && tmp.jumlah >= 0 && tmp.jumlah <= 7;
+
+    for (int g = 0; ok && g < tmp.banyakGadged; g++)
+        ok = fscanf(fp, " %49[^\n]", tmp.namaGadged[g]) == 1;
+
+    for (int i = 0; ok && i < tmp.jumlah; i++) {
+        ok = fscanf(fp, "%d %d %d %d",
+                    &tmp.d[i], &tmp.m[i], &tmp.y[i], &tmp.totalHarian[i]) == 4;
+
+        for (int g = 0; ok && g < tmp.banyakGadged; g++)
+            ok = fscanf(fp, "%d", &tmp.lamaPenggunaanGadged[i][g]) == 1;
+    }
+
+    fclose(fp);
+
+    if (!ok) return 0;
+    *p = tmp;
+    return 1;
+}
+
 
 int main() {
     struct Data mingguan = {0};
     int pilihan, sub;
+    
 
-    printf("Nama: ");
-    scanf(" %99[^\n]", mingguan.nama);
-    bersih();
+    if (muat(&mingguan)) {
+        printf("Data lama dimuat. Halo, %s!\n", mingguan.nama);
+    } else {
+        printf("Nama: ");
+        scanf(" %99[^\n]", mingguan.nama);
+        bersih();
 
-    mingguan.banyakGadged = inputBanyakGadged();
-    inputDataGadged(mingguan.banyakGadged, mingguan.namaGadged);
-
+        mingguan.banyakGadged = inputBanyakGadged();
+        inputDataGadged(mingguan.banyakGadged, mingguan.namaGadged);
+        simpan(&mingguan);
+    }
     do {
         printf("\n1. Input\n2. Tampilkan\n0. Keluar\nPilih: ");
         if (scanf("%d", &pilihan) != 1) pilihan = -1;
@@ -220,6 +276,7 @@ int main() {
         else if (pilihan != 0) printf("Menu tidak ada.\n");
     } while (pilihan != 0);
 
+    simpan(&mingguan);
     printf("Anda keluar\n");
     return 0;
 }
