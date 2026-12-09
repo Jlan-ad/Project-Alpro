@@ -60,11 +60,11 @@ Saat pertama kali dijalankan, program mengecek apakah file `data.txt` sudah ters
 ## Tautan Dokumen Repositori
 
 + [Usulan Masalah](docs/UsuslanMasalah.md)
-+ [Rancangan Program](rancangan.md)
-+ [Laporan Projek](laporan.md)
-+ [Pengujian Program](pengujian.md)
-+ [Alur/Catatan Proses Pengerjaan](CatatanProses.md)
-+ [Pernyataan Penggunaan AI](penggunaanAI.md)
++ [Rancangan Program](docs/rancangan.md)
++ [Laporan Projek](docs/laporan.md)
++ [Pengujian Program](/docs/pengujian.md)
++ [Alur/Catatan Proses Pengerjaan](docs/CatatanProses.md)
++ [Pernyataan Penggunaan AI](docs/penggunaanAI.md)
 
 ---
 
