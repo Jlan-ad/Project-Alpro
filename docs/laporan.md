@@ -17,7 +17,7 @@ Berdasarkan hasil observasi dan Wawancara singkat dengan beberapa Mahasiswa lain
 ### Adapun bukti Empathize dari seseorang yang mengalaminya :
 narasymber yang saya wawancarai sadar penggunaannya berlebihan dan ingin mengubahnya, tetapi tidak bisa langsung membatasi karena gadget juga dipakai untuk kuliah, bekerja, dan berkomunikasi. Pembatasan langsung (misalnya mematikan ponsel atau memasang batas waktu) sering gagal karena mengganggu kebutuhan lain. Pengguna butuh cara yang lebih bertahap: mencatat dulu berapa lama sebenarnya ia memakai tiap gadget, lalu melihat polanya sebelum memutuskan apa yang dikurangi.
 
-## 2. Solusi & batsan dalam Program
+## 2. Solusi & batasan dalam Program
 ### A. Solusi
 solusi dari masalah yang telah disebutkan tadi yaitu dengam mencatat screentime secara bertahap dari hari ke hari. untuk membantu pencatatan saya menciptakan Sistem Analisis Screentime. Yaitu sistem yang dibuat untuk mencatat screentime untuk digunakan sehari hari dan juga menganalisis tingkat penggunaan gadget.
 
@@ -86,6 +86,12 @@ Contoh isi satu minggu (gadget: HP, Laptop, Tablet), durasi dalam menit :
 | Tidak cocok dengan minggu mana pun dan jumlah minggu masih kurang dari 3 | Membuka minggu baru |
 | Tidak cocok dengan minggu mana pun dan 3 minggu sudah terpakai | Ditolak (penyimpanan penuh) |
  ### B. Algoritma, & Pemilihan Algoritma Sorting / Searching
+
++ Awal program: Memanggil muat(); jika belum ada data, memanggil inputBanyakGadged() dan inputDataGadged(), lalu simpan().
++ Menu 1 (Input): Memanggil tanggalHariIni() atau inputTanggalManual(), lalu tambahTanggal() (memanggil nomorHari() dan cek()), inputWaktuPenggunaan(), dan simpan().
++ Menu 2 (Tampilkan): Memanggil menuTampil() (memanggil tampil() atau fungsi sort, yang memanggil kumpulHari() atau kumpulMinggu(), urut(), dan cetakHariDetail() atau cetakMingguDetail()).
++ Menu 3 (Cari Tanggal): Memanggil cariTanggal() (memanggil inputTanggalManual() dan nomorHari()).
++ Menu 0 (Keluar): Memanggil simpan() lalu menghentikan program (main).
 ### Alur sorting :
 1. Kumpulkan data ke array `Ref` (`kumpulHari()` atau `kumpulMinggu()`)
 2. Urutkan array `Ref` dengan `urut()`
@@ -97,14 +103,6 @@ Contoh isi satu minggu (gadget: HP, Laptop, Tablet), durasi dalam menit :
 3. Program memeriksa semua hari di semua minggu
 4. Jika cocok, tampil minggu ke berapa, hari ke berapa, rincian tiap gadget, dan total hari itu
 5. Jika tidak ada yang cocok, tampil pesan `tidak ditemukan`
-
-### B.Algoritma, & Pemilihan Algoritma Sorting / Searching
-### B. Algoritma, & Pemilihan Algoritma Sorting / Searching
-+ Awal program: Memanggil muat(); jika belum ada data, memanggil inputBanyakGadged() dan inputDataGadged(), lalu simpan().
-+ Menu 1 (Input): Memanggil tanggalHariIni() atau inputTanggalManual(), lalu tambahTanggal() (memanggil nomorHari() dan cek()), inputWaktuPenggunaan(), dan simpan().
-+ Menu 2 (Tampilkan): Memanggil menuTampil() (memanggil tampil() atau fungsi sort, yang memanggil kumpulHari() atau kumpulMinggu(), urut(), dan cetakHariDetail() atau cetakMingguDetail()).
-+ Menu 3 (Cari Tanggal): Memanggil cariTanggal() (memanggil inputTanggalManual() dan nomorHari()).
-+ Menu 0 (Keluar): Memanggil simpan() lalu menghentikan program (main).
 
 1. **Algoritma Sorting, Bubble Sort (di fungsi urut):** saya gunakan karena logikanya paling gampang dipahami dan kodenya pendek (program membandingkan nilai `kunci` dua elemen yang bersebelahan pada array bantu `struct Ref`, lalu menukarnya jika urutannya salah, diulang sampai semua elemen terurut). Parameter `naik` menentukan urutan dari kecil ke besar atau sebaliknya, jadi satu fungsi bisa dipakai untuk semua pilihan urutan. Karena yang diurutkan adalah array bantu, urutan data asli dan isi `data.txt` tidak berubah.
 2. **Algoritma Searching, Linear Search (di fungsi cariTanggal):** dan ini juga saya gunakan karena untuk mencari tanggalnya tinggal mengecek satu per satu dari hari pertama di minggu pertama sampai ketemu, dengan membandingkan `nomorHari()` tiap tanggal. Data disimpan sesuai urutan input (tidak terurut), jadi *Binary Search* tidak bisa dipakai, dan jumlah datanya juga kecil.
