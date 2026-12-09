@@ -7,7 +7,8 @@ penggunaan gadget merupakan hal yang tak bisa dihindari pada era globalisasi saa
 ## **B. Pengguna**
 sistem Analisis screentime ini berfokus pada seorang individu yang ingin merubah kebiasaan penggunaan gadget secara berlebih dengan cara menginput screentime user setiap hari. user juga dapat mencari data yang sudah pernah diinput serta dapat menyortir penggunaan gadget terlama dan tercepat.
 
-## **C.C.Bukti Konteks**
+## **C.Bukti Konteks**
+Saya mewawancarai salah satu teman saya yang berniat mengurangi penggunaan gadgetnya namun dia tidak bisa langsung melepas semuanya dikarenakan kebiasaan yang sudah terbentuk.
 
 ## **D. Solusi** ##
 
