@@ -59,18 +59,18 @@ Saat pertama kali dijalankan, program mengecek apakah file `data.txt` sudah ters
 
 ## Tautan Dokumen Repositori
 
-+ [Usulan Masalah](isi-link-di-sini)
-+ [Rancangan Program](isi-link-di-sini)
-+ [Laporan Projek](isi-link-di-sini)
-+ [Pengujian Program](isi-link-di-sini)
-+ [Alur/Catatan Proses Pengerjaan](isi-link-di-sini)
-+ [Pernyataan Penggunaan AI](isi-link-di-sini)
++ [Usulan Masalah](docs/UsuslanMasalah.md)
++ [Rancangan Program](rancangan.md)
++ [Laporan Projek](laporan.md)
++ [Pengujian Program](pengujian.md)
++ [Alur/Catatan Proses Pengerjaan](CatatanProses.md)
++ [Pernyataan Penggunaan AI](penggunaanAI.md)
 
 ---
 
 ## Video Presentasi
 
-+ Link Video : [YouTube Penjelasan](isi-link-di-sini)
++ Link Video : [YouTube Penjelasan](https://youtu.be/QKuIxFgKVsY?si=rlMCenkQFsbZxWzj)
 
 ---
 
