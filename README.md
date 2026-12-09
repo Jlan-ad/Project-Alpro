@@ -59,7 +59,7 @@ Saat pertama kali dijalankan, program mengecek apakah file `data.txt` sudah ters
 
 ## Tautan Dokumen Repositori
 
-+ [Usulan Masalah](docs/UsuslanMasalah.md)
++ [Usulan Masalah](docs/UsulanMasalah.md)
 + [Rancangan Program](docs/rancangan.md)
 + [Laporan Projek](docs/laporan.md)
 + [Pengujian Program](/docs/pengujian.md)
