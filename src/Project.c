@@ -234,7 +234,7 @@ int tambahTanggal(struct Data minggu[], int *jm, struct Tanggal a) {
 
     if (target == -1) {
         if (*jm >= 20) {
-            printf("Penyimpanan penuh (3 minggu) atau tanggal di luar rentang semua minggu.\n");
+            printf("Penyimpanan penuh (20 minggu) atau tanggal di luar rentang semua minggu.\n");
             return -1;
         }
         target = *jm;
@@ -385,7 +385,7 @@ void sortTanggalMinToMax(const struct Data minggu[], int jm) {
 }
 
 void sortTanggalMaxToMin(const struct Data minggu[], int jm) {
-    struct Ref r[21];
+    struct Ref r[140];
     int n = kumpulHari(minggu, jm, r, 0);
     if (n == 0) { printf("Belum ada data.\n"); return; }
     urut(r, n, 0);
@@ -394,7 +394,7 @@ void sortTanggalMaxToMin(const struct Data minggu[], int jm) {
 }
 
 void sortScreentimeHariMinToMax(const struct Data minggu[], int jm) {
-    struct Ref r[21];
+    struct Ref r[140];
     int n = kumpulHari(minggu, jm, r, 1);
     if (n == 0) { printf("Belum ada data.\n"); return; }
     urut(r, n, 1);
@@ -403,7 +403,7 @@ void sortScreentimeHariMinToMax(const struct Data minggu[], int jm) {
 }
 
 void sortScreentimeHariMaxToMin(const struct Data minggu[], int jm) {
-    struct Ref r[21];
+    struct Ref r[140];
     int n = kumpulHari(minggu, jm, r, 1);
     if (n == 0) { printf("Belum ada data.\n"); return; }
     urut(r, n, 0);
@@ -421,7 +421,7 @@ void sortScreentimeMingguMinToMax(const struct Data minggu[], int jm) {
 }
 
 void sortScreentimeMingguMaxToMin(const struct Data minggu[], int jm) {
-    struct Ref r[3];
+    struct Ref r[20];
     int n = kumpulMinggu(minggu, jm, r);
     if (n == 0) { printf("Belum ada data.\n"); return; }
     urut(r, n, 0);
